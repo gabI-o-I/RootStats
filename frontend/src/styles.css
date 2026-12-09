@@ -1,0 +1,47 @@
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color: #24382c;
+  background: #f4f0e6;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 48rem;
+  margin-inline: auto;
+  padding: 4rem 1.5rem;
+}
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+a {
+  color: #2d5139;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  max-width: 22rem;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.auth-form input,
+button {
+  font: inherit;
+  padding: 0.6rem 0.75rem;
+}
+
+.auth-form button {
+  justify-self: start;
+}
