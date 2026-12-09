@@ -6,6 +6,7 @@ import { HttpError, type ApiProblem } from '../../lib/http'
 import type { AdminFaction, AdminMap } from '../catalogs/queries'
 import type { PlayerOption } from '../games/api'
 import { publicHistoryKey } from '../games/publicApi'
+import { playerStatisticsKey } from '../players/api'
 
 export type CatalogTarget =
   | { kind: 'player'; item?: PlayerOption }
@@ -58,6 +59,7 @@ export function CatalogEditor({ target, close }: { target: CatalogTarget; close:
       await Promise.all([
         client.invalidateQueries({ queryKey: ['admin', 'games'] }),
         client.invalidateQueries({ queryKey: publicHistoryKey }),
+        client.invalidateQueries({ queryKey: playerStatisticsKey }),
       ])
       close()
     } catch (failure) {

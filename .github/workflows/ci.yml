@@ -44,7 +44,7 @@ jobs:
           source ../.env.example
           set +a
           ROOTSTATS_DB_TESTS=true ./mvnw --batch-mode verify
-      - name: Comprobar salud, catálogos e historial con PostgreSQL
+      - name: Comprobar salud y consultas públicas con PostgreSQL
         run: |
           set -a
           source ../.env.example
@@ -64,6 +64,9 @@ jobs:
                 (.overview.games == 0) and (.latestGames == [])
               '
               curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/api/v1/games | jq -e '
+                (.totalItems == 0) and (.items == [])
+              '
+              curl --fail --silent --show-error --max-time 5 http://127.0.0.1:8080/api/v1/players | jq -e '
                 (.totalItems == 0) and (.items == [])
               '
               exit 0

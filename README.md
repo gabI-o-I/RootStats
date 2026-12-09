@@ -50,6 +50,8 @@ La consulta pública `GET /api/v1/catalogs` devuelve los mapas y las facciones a
 
 En **Historial**, los filtros de fecha, mapa, jugador y facción se conservan en la URL. El inicio y el historial solo incluyen partidas completadas. Las partidas anuladas y las notas administrativas se consultan en el panel protegido.
 
+En **Jugadores** se puede buscar por alias, ordenar y abrir un perfil individual. Los perfiles se filtran por fecha y mapa y muestran solo las facciones que el jugador usó en las partidas elegibles. El promedio de puntuación indica cuántas partidas tenían puntos contabilizados.
+
 Para detener la base de datos y conservar su volumen, ejecuta `docker compose down` desde la raíz.
 
 ## Primera cuenta administrativa
@@ -91,7 +93,7 @@ npm --prefix frontend run build
 docker compose --env-file .env.example config --quiet
 ```
 
-El [workflow de GitHub Actions](.github/workflows/ci.yml) se ejecuta con cada push y pull request. Comprueba la compilación, prueba sesiones, CSRF, administración e historial público con PostgreSQL 17 y verifica las restricciones del esquema.
+El [workflow de GitHub Actions](.github/workflows/ci.yml) se ejecuta con cada push y pull request. Verifica la compilación, las sesiones, CSRF, la administración, el historial y los perfiles con PostgreSQL 17.
 
 Para ejecutar también las pruebas de administración en local, arranca PostgreSQL según los pasos anteriores y ejecuta desde la raíz:
 

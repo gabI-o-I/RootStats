@@ -7,13 +7,15 @@ import type { BeforeSignOut } from '../../layouts/AdminLayout'
 import { writeJson } from '../../lib/auth'
 import { HttpError } from '../../lib/http'
 import { adminCatalogQuery, type AdminFaction, type AdminMap } from '../catalogs/queries'
-import { NotFoundPage } from '../public/PublicPages'
-import { GameLoadError, adminGameId } from './AdminGamePages'
+import { NotFoundPage } from '../../components/NotFoundPage'
+import { GameLoadError } from './AdminGamePages'
+import { readRouteId } from '../../lib/routeId'
 import {
   gameKeys, gameQuery, playerOptionsQuery, scoreLabels, setupLabels, victoryLabels,
   type AdminGame, type PlayerOption, type ScoreStatus, type SetupType, type VictoryMethod,
 } from './api'
 import { publicHistoryKey } from './publicApi'
+import { playerStatisticsKey } from '../players/api'
 
 interface ParticipantDraft {
   playerId: string
@@ -85,7 +87,7 @@ function toInput(values: Values, version?: number) {
 }
 
 export function GameFormPage({ editing = false }: { editing?: boolean }) {
-  const id = adminGameId(useParams().gameId)
+  const id = readRouteId(useParams().gameId)
   const game = useQuery({ ...gameQuery(id), enabled: editing && id > 0, refetchOnWindowFocus: false })
   const catalog = useQuery(adminCatalogQuery)
   const players = useQuery(playerOptionsQuery)
@@ -195,6 +197,7 @@ function GameForm({ game, maps, factions, players, reload }: {
       await Promise.all([
         client.invalidateQueries({ queryKey: gameKeys, refetchType: 'none' }),
         client.invalidateQueries({ queryKey: publicHistoryKey }),
+        client.invalidateQueries({ queryKey: playerStatisticsKey }),
       ])
       if (blocker.state === 'blocked') blocker.reset()
       await navigate(`/admin/games/${result.id}`, { replace: true, state: { warnings: result.warnings } })

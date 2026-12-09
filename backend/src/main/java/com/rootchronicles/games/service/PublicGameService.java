@@ -21,6 +21,8 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static com.rootchronicles.common.catalog.CatalogWriteSupport.requireId;
+import static com.rootchronicles.common.filter.FilterValidation.validateDateRange;
+import static com.rootchronicles.common.filter.FilterValidation.validatePositiveId;
 
 @Service
 public class PublicGameService {
@@ -35,12 +37,10 @@ public class PublicGameService {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public PageResponse<Summary> list(int page, int size, LocalDate from, LocalDate to,
                                       Long mapId, Long playerId, Long factionId, String sort) {
-        if (from != null && to != null && from.isAfter(to)) {
-            throw new DomainException(Code.INVALID_FILTER, "to", "La fecha final debe ser igual o posterior a la inicial.");
-        }
-        validateId(mapId, "mapId");
-        validateId(playerId, "playerId");
-        validateId(factionId, "factionId");
+        validateDateRange(from, to);
+        validatePositiveId(mapId, "mapId");
+        validatePositiveId(playerId, "playerId");
+        validatePositiveId(factionId, "factionId");
         var direction = switch (sort) {
             case "playedOn,desc" -> Sort.Direction.DESC;
             case "playedOn,asc" -> Sort.Direction.ASC;
@@ -80,9 +80,4 @@ public class PublicGameService {
                 game.getDurationMinutes(), GameViewMapper.winners(rows));
     }
 
-    private static void validateId(Long id, String field) {
-        if (id != null && id <= 0) {
-            throw new DomainException(Code.INVALID_FILTER, field, "Selecciona un identificador positivo.");
-        }
-    }
 }

@@ -3,7 +3,8 @@ import { Link } from 'react-router'
 import { Card, ContentState, Metrics, PageHeader } from '../../components/ui'
 import { gameDate, type GameSummary } from '../games/api'
 import { homeQuery } from '../games/publicApi'
-import { GamesTable, GameReadError, Winners } from './PublicGamePages'
+import { GamesTable, Winners } from './PublicGamePages'
+import { QueryError } from '../../components/QueryError'
 
 const numbers = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 })
 
@@ -78,7 +79,7 @@ export function StatisticsPage() {
   return (
     <div className="page-stack">
       <PageHeader title="Estadísticas" description="Consulta el historial y el rendimiento de las facciones." />
-      {home.isError && <Card><GameReadError error={home.error} message="No se pudo cargar el resumen."
+      {home.isError && <Card><QueryError error={home.error} message="No se pudo cargar el resumen."
         retry={() => void home.refetch()} /></Card>}
       <Metrics items={[
         { label: 'Total de partidas', value: metric(overview?.games) },

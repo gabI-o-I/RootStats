@@ -19,13 +19,16 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
   return <div className={`card ${className}`}>{children}</div>
 }
 
-export function Metrics({ items }: { items: readonly { label: string; value?: ReactNode }[] }) {
+export function Metrics({ items }: { items: readonly { label: string; value?: ReactNode; detail?: string }[] }) {
   return (
     <dl className="metrics">
-      {items.map(({ label, value }) => (
+      {items.map(({ label, value, detail }) => (
         <div className="card metric" key={label}>
           <dt>{label}</dt>
-          <dd>{value ?? <span aria-label="Sin datos">—</span>}</dd>
+          <dd>
+            {value ?? <span aria-label="Sin datos">—</span>}
+            {detail && <small className="metric-note">{detail}</small>}
+          </dd>
         </div>
       ))}
     </dl>

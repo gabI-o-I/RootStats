@@ -235,6 +235,39 @@ h2 {
 
 .section-heading a { font-size: 0.875rem; font-weight: 600; }
 .players-heading { display: block; }
+.players-search {
+  display: grid;
+  grid-template-columns: minmax(220px, 380px) minmax(140px, 210px) auto;
+  align-items: end;
+  gap: 12px;
+}
+.players-count { font-size: 0.875rem; }
+.player-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.player-card { display: grid; align-content: start; gap: 16px; }
+.player-card > a { width: fit-content; min-height: 44px; display: flex; align-items: center; font-weight: 650; }
+.player-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.player-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.player-identity p { font-size: 0.875rem; }
+.player-avatar {
+  display: grid;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-light);
+  color: var(--color-green);
+  font-size: 1.375rem;
+  font-weight: 750;
+}
+.player-heading .player-avatar { width: 72px; height: 72px; font-size: 2rem; }
+.player-heading .badge { margin-top: 4px; }
+.player-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.player-card-stats div { display: flex; flex-direction: column-reverse; align-items: start; }
+.player-card-stats dt { color: var(--color-muted); font-size: 0.8125rem; }
+.player-card-stats dd { font-size: 1.625rem; line-height: 1.25; font-weight: 750; }
+.player-card-stats > :last-child dd { color: #9c4328; }
+.metric-note { display: block; margin-top: 8px; color: var(--color-muted); font-size: 0.8125rem; font-weight: 500; }
 
 .content-state {
   display: grid;
@@ -335,6 +368,8 @@ th:last-child, td:last-child { padding-right: 0; }
   .admin-menu nav { display: flex; flex-wrap: wrap; }
   .game-form-layout { grid-template-columns: minmax(0, 1fr); }
   .history-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .players-search { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
 }
 
 @media (max-width: 480px) {
@@ -347,4 +382,6 @@ th:last-child, td:last-child { padding-right: 0; }
   .metrics, .page-stack, .card-grid, .admin-layout { gap: 12px; }
   .hero-actions { gap: 8px; }
   .form-fields, .history-filter-fields { grid-template-columns: minmax(0, 1fr); }
+  .player-grid, .players-search { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .player-heading .player-avatar { width: 56px; height: 56px; font-size: 1.5rem; }
 }

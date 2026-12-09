@@ -2,23 +2,19 @@ import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { DataTable } from '../../components/DataTable'
+import { FilterSelect } from '../../components/FilterSelect'
+import { QueryError } from '../../components/QueryError'
 import { Pagination } from '../../components/Pagination'
 import { Card, ContentState, PageHeader, TextField } from '../../components/ui'
 import { HttpError } from '../../lib/http'
 import { readPage } from '../../lib/pagination'
+import { readRouteId } from '../../lib/routeId'
 import { gameDate, scoreLabels, setupLabels, victoryLabels, type GameSummary } from '../games/api'
 import { historyFilterNames, historyFiltersQuery, publicGameQuery, publicGamesQuery } from '../games/publicApi'
-import { NotFoundPage } from './PublicPages'
+import { NotFoundPage } from '../../components/NotFoundPage'
 
 const pageSize = 20
 const descending = 'playedOn,desc'
-
-export function GameReadError({ error, message, retry }: { error: Error; message: string; retry: () => void }) {
-  return (
-    <ContentState kind="error" message={error instanceof HttpError ? error.problem?.detail ?? message : message}
-      action={<button className="button button--secondary" type="button" onClick={retry}>Reintentar</button>} />
-  )
-}
 
 export function Winners({ winners }: { winners: GameSummary['winners'] }) {
   if (winners.length === 0) return '—'
@@ -62,7 +58,7 @@ export function GamesPage() {
       <HistoryFilters key={params.toString()} params={params} apply={setParams} />
       <Card>
         {games.isPending && <ContentState kind="loading" message="Cargando partidas…" />}
-        {games.isError && <GameReadError error={games.error} message="No se pudo cargar el historial."
+        {games.isError && <QueryError error={games.error} message="No se pudo cargar el historial."
           retry={() => void games.refetch()} />}
         {games.isSuccess && <>
           {games.data.items.length > 0
@@ -127,7 +123,7 @@ function HistoryFilters({ params, apply }: { params: URLSearchParams; apply: (pa
           La fecha final debe ser igual o posterior a la inicial.
         </p>}
         {options.isPending && <p className="muted" role="status">Cargando opciones de filtros…</p>}
-        {options.isError && <GameReadError error={options.error} message="No se pudieron cargar las opciones de filtros."
+        {options.isError && <QueryError error={options.error} message="No se pudieron cargar las opciones de filtros."
           retry={() => void options.refetch()} />}
         <div className="row-actions">
           <button className="button button--primary" type="submit">Aplicar filtros</button>
@@ -138,27 +134,8 @@ function HistoryFilters({ params, apply }: { params: URLSearchParams; apply: (pa
   )
 }
 
-function FilterSelect({ label, name, selected, choices }: {
-  label: string
-  name: string
-  selected: string | null
-  choices: { id: number; name: string }[]
-}) {
-  const hasChoice = choices.some(({ id }) => String(id) === selected)
-  return (
-    <label className="field">{label}
-      <select name={name} defaultValue={selected ?? ''}>
-        <option value="">Cualquiera</option>
-        {selected && !hasChoice && <option value={selected}>Selección {selected}</option>}
-        {choices.map(({ id, name: text }) => <option key={id} value={id}>{text}</option>)}
-      </select>
-    </label>
-  )
-}
-
 export function GameDetailPage() {
-  const raw = useParams().gameId
-  const id = raw && /^[1-9][0-9]*$/.test(raw) && Number.isSafeInteger(Number(raw)) ? Number(raw) : 0
+  const id = readRouteId(useParams().gameId)
   const game = useQuery({ ...publicGameQuery(id), enabled: id > 0 })
   const location = useLocation()
   const historySearch = (location.state as { historySearch?: unknown } | null)?.historySearch
@@ -169,7 +146,7 @@ export function GameDetailPage() {
 
   if (id === 0 || (game.error instanceof HttpError && game.error.status === 404)) return <NotFoundPage back={back} />
   if (game.isPending) return <Card><ContentState kind="loading" message="Cargando partida…" /></Card>
-  if (game.isError) return <Card><GameReadError error={game.error} message="No se pudo cargar la partida."
+  if (game.isError) return <Card><QueryError error={game.error} message="No se pudo cargar la partida."
     retry={() => void game.refetch()} /></Card>
 
   const record = game.data
@@ -193,7 +170,7 @@ export function GameDetailPage() {
         <DataTable label="Resultados de los participantes"
           rows={record.participants.map((row) => ({ ...row, id: row.player.id }))}
           columns={[
-            { title: 'Jugador', render: (row) => row.player.displayName },
+            { title: 'Jugador', render: (row) => <Link to={`/players/${row.player.id}`}>{row.player.displayName}</Link> },
             { title: 'Facción', render: (row) => row.faction.name },
             { title: 'Asiento', render: (row) => row.seatOrder ?? '—' },
             { title: 'Puntuación', render: (row) => row.finalScore === null

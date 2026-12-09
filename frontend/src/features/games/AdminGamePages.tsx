@@ -7,12 +7,14 @@ import { Card, ContentState, PageHeader } from '../../components/ui'
 import { writeJson } from '../../lib/auth'
 import { HttpError } from '../../lib/http'
 import { readPage } from '../../lib/pagination'
-import { NotFoundPage } from '../public/PublicPages'
+import { readRouteId } from '../../lib/routeId'
+import { NotFoundPage } from '../../components/NotFoundPage'
 import {
   gameAuditQuery, gameDate, gameKeys, gameQuery, gamesQuery, scoreLabels, setupLabels, victoryLabels,
   type AdminGame, type GameStatus, type GameWarning,
 } from './api'
 import { publicHistoryKey } from './publicApi'
+import { playerStatisticsKey } from '../players/api'
 
 const pageSize = 20
 const gameBack = { to: '/admin/games', label: 'Volver a partidas' }
@@ -28,12 +30,6 @@ export function GameLoadError({ retry }: { retry: () => void }) {
   return <Card><ContentState kind="error" message="No se pudieron cargar los datos."
     action={<button className="button button--secondary" type="button" onClick={retry}>Reintentar</button>} />
   </Card>
-}
-
-export function adminGameId(value: string | undefined) {
-  if (!value || !/^[1-9][0-9]*$/.test(value)) return 0
-  const id = Number(value)
-  return Number.isSafeInteger(id) ? id : 0
 }
 
 export function AdminGamesPage() {
@@ -77,7 +73,7 @@ export function AdminGamesPage() {
 }
 
 export function AdminGameDetailPage() {
-  const id = adminGameId(useParams().gameId)
+  const id = readRouteId(useParams().gameId)
   const game = useQuery({ ...gameQuery(id), enabled: id > 0 })
   const location = useLocation()
   const warnings = (location.state as { warnings?: GameWarning[] } | null)?.warnings
@@ -165,6 +161,7 @@ function VoidGame({ game }: { game: AdminGame }) {
       await Promise.all([
         client.invalidateQueries({ queryKey: gameKeys }),
         client.invalidateQueries({ queryKey: publicHistoryKey }),
+        client.invalidateQueries({ queryKey: playerStatisticsKey }),
       ])
     } catch (failure) {
       setError(failure instanceof HttpError && failure.problem?.detail
