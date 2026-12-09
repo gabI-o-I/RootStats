@@ -12,6 +12,7 @@ import {
   gameAuditQuery, gameDate, gameKeys, gameQuery, gamesQuery, scoreLabels, setupLabels, victoryLabels,
   type AdminGame, type GameStatus, type GameWarning,
 } from './api'
+import { publicHistoryKey } from './publicApi'
 
 const pageSize = 20
 const gameBack = { to: '/admin/games', label: 'Volver a partidas' }
@@ -161,7 +162,10 @@ function VoidGame({ game }: { game: AdminGame }) {
     try {
       const result = await writeJson<AdminGame>(`/admin/games/${game.id}/void`, 'PATCH', { reason, version: game.version })
       client.setQueryData(gameQuery(game.id).queryKey, result)
-      await client.invalidateQueries({ queryKey: gameKeys })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: gameKeys }),
+        client.invalidateQueries({ queryKey: publicHistoryKey }),
+      ])
     } catch (failure) {
       setError(failure instanceof HttpError && failure.problem?.detail
         ? failure.problem.detail : 'No se pudo anular la partida.')

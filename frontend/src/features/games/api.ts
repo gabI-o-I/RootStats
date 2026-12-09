@@ -32,28 +32,34 @@ interface GameParticipant {
   coalitionPartnerPlayerId: number | null
 }
 
-interface GameSummary {
+export interface GameSummary {
   id: number
   playedOn: string
   map: MapRef
   durationMinutes: number | null
-  status: GameStatus
   participantCount: number
   winners: Winner[]
 }
 
+interface AdminGameSummary extends GameSummary {
+  status: GameStatus
+}
+
 export interface GameWarning { code: string; message: string }
 
-export interface AdminGame {
+export interface GameDetail {
   id: number
   playedOn: string
   map: MapRef
   setupType: SetupType
   durationMinutes: number | null
+  participants: GameParticipant[]
+}
+
+export interface AdminGame extends GameDetail {
   notes: string | null
   status: GameStatus
   version: number
-  participants: GameParticipant[]
   updatedAt: string
   updatedBy: string
   voidedAt: string | null
@@ -76,7 +82,7 @@ export function gamesQuery(page: number, size: number, includeVoided: boolean) {
   return queryOptions({
     queryKey: [...gameKeys, { page, size, includeVoided }],
     queryFn: ({ signal }) =>
-      getJson<Page<GameSummary>>(`/admin/games?page=${page}&size=${size}&includeVoided=${includeVoided}`, signal),
+      getJson<Page<AdminGameSummary>>(`/admin/games?page=${page}&size=${size}&includeVoided=${includeVoided}`, signal),
   })
 }
 

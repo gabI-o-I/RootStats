@@ -5,6 +5,7 @@ import { writeJson } from '../../lib/auth'
 import { HttpError, type ApiProblem } from '../../lib/http'
 import type { AdminFaction, AdminMap } from '../catalogs/queries'
 import type { PlayerOption } from '../games/api'
+import { publicHistoryKey } from '../games/publicApi'
 
 export type CatalogTarget =
   | { kind: 'player'; item?: PlayerOption }
@@ -52,12 +53,12 @@ export function CatalogEditor({ target, close }: { target: CatalogTarget; close:
       if (kind === 'player') {
         await client.invalidateQueries({ queryKey: ['admin', 'players'] })
       } else {
-        await Promise.all([
-          client.invalidateQueries({ queryKey: ['admin', 'catalogs'] }),
-          client.invalidateQueries({ queryKey: ['catalogs'] }),
-        ])
+        await client.invalidateQueries({ queryKey: ['admin', 'catalogs'] })
       }
-      await client.invalidateQueries({ queryKey: ['admin', 'games'] })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: ['admin', 'games'] }),
+        client.invalidateQueries({ queryKey: publicHistoryKey }),
+      ])
       close()
     } catch (failure) {
       if (failure instanceof HttpError && failure.problem) setProblem(failure.problem)

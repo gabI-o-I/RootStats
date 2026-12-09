@@ -37,7 +37,7 @@ npm ci
 npm run dev
 ```
 
-Abre [el frontend local](http://localhost:5173). El inicio muestra el recuento de mapas y facciones activos. Vite reenvía `/api` a Spring Boot en el puerto 8080. Comprueba el estado de la API y de su conexión a PostgreSQL con estos comandos.
+Abre [el frontend local](http://localhost:5173). El inicio muestra las últimas partidas y las métricas de participación. Vite reenvía `/api` a Spring Boot en el puerto 8080. Comprueba el estado de la API y de su conexión a PostgreSQL con estos comandos.
 
 ```sh
 curl --fail http://127.0.0.1:8080/api/v1/health
@@ -47,6 +47,8 @@ curl --fail http://localhost:5173/api/v1/health
 Ambas solicitudes deben responder con estado `UP`. Si el puerto de PostgreSQL está ocupado, cambia `POSTGRES_PORT` en `.env` y vuelve a cargar sus variables antes de iniciar la API.
 
 La consulta pública `GET /api/v1/catalogs` devuelve los mapas y las facciones activos, ordenados por nombre.
+
+En **Historial**, los filtros de fecha, mapa, jugador y facción se conservan en la URL. El inicio y el historial solo incluyen partidas completadas. Las partidas anuladas y las notas administrativas se consultan en el panel protegido.
 
 Para detener la base de datos y conservar su volumen, ejecuta `docker compose down` desde la raíz.
 
@@ -89,7 +91,7 @@ npm --prefix frontend run build
 docker compose --env-file .env.example config --quiet
 ```
 
-El [workflow de GitHub Actions](.github/workflows/ci.yml) se ejecuta con cada push y pull request. Comprueba la compilación, prueba sesiones, CSRF y servicios de administración con PostgreSQL 17, consulta los endpoints de salud y catálogos y verifica las restricciones del esquema.
+El [workflow de GitHub Actions](.github/workflows/ci.yml) se ejecuta con cada push y pull request. Comprueba la compilación, prueba sesiones, CSRF, administración e historial público con PostgreSQL 17 y verifica las restricciones del esquema.
 
 Para ejecutar también las pruebas de administración en local, arranca PostgreSQL según los pasos anteriores y ejecuta desde la raíz:
 

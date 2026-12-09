@@ -5,6 +5,7 @@ import com.rootchronicles.common.error.ApiProblem.FieldError;
 import com.rootchronicles.common.error.DomainException;
 import com.rootchronicles.common.error.DomainException.Code;
 import com.rootchronicles.games.dto.AdminGame;
+import com.rootchronicles.games.dto.GameView;
 import com.rootchronicles.games.dto.GameInput;
 import com.rootchronicles.games.dto.GameInput.Participant;
 import com.rootchronicles.games.entity.Game.SetupType;
@@ -132,7 +133,7 @@ class GameRegistrationTest {
         var game = games.create(input(fixture.map(), null, first, second, third, coalition), ADMIN);
         validateDatabase();
         assertThat(games.detail(game.id()).participants().stream().filter(row -> row.victoryMethod() != null))
-                .extracting(AdminGame.Participant::victoryMethod)
+                .extracting(GameView.Participant::victoryMethod)
                 .containsExactly(VictoryMethod.POINTS, VictoryMethod.COALITION);
 
         var invalidAlly = new Participant(fixture.fourth(), fixture.vagabond(), 4,
@@ -149,7 +150,7 @@ class GameRegistrationTest {
         var confirmation = new GameInput(LocalDate.now(clock), fixture.map(), SetupType.CUSTOM, null, null,
                 List.of(first, second), true, null);
         assertThat(games.create(confirmation, ADMIN).participants())
-                .extracting(AdminGame.Participant::victoryMethod).containsOnly(VictoryMethod.POINTS);
+                .extracting(GameView.Participant::victoryMethod).containsOnly(VictoryMethod.POINTS);
         validateDatabase();
 
         assertDomain(() -> games.create(input(fixture.map(), null, first, second), ADMIN),

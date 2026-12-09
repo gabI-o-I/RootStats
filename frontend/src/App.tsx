@@ -5,9 +5,9 @@ import { LoginPage } from './features/auth/LoginPage'
 import { RequireAdmin } from './features/auth/RequireAdmin'
 import { AdminGameDetailPage, AdminGamesPage } from './features/games/AdminGamePages'
 import { GameFormPage } from './features/games/GameFormPage'
-import {
-  GameDetailPage, GamesPage, HomePage, NotFoundPage, PlayerProfilePage, PlayersPage, StatisticsPage,
-} from './features/public/PublicPages'
+import { HomePage, StatisticsPage } from './features/public/HomePage'
+import { GameDetailPage, GamesPage } from './features/public/PublicGamePages'
+import { NotFoundPage, PlayerProfilePage, PlayersPage } from './features/public/PublicPages'
 import { AdminLayout } from './layouts/AdminLayout'
 import { PublicLayout } from './layouts/PublicLayout'
 import { getSession, type Session } from './lib/auth'

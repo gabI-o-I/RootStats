@@ -12,11 +12,6 @@ interface Faction extends CatalogItem {
   maxCopiesPerGame: number
 }
 
-interface Catalog {
-  factions: Faction[]
-  maps: CatalogItem[]
-}
-
 export interface AdminFaction extends Faction {
   active: boolean
 }
@@ -29,11 +24,6 @@ interface AdminCatalog {
   factions: AdminFaction[]
   maps: AdminMap[]
 }
-
-export const catalogQuery = queryOptions({
-  queryKey: ['catalogs'],
-  queryFn: ({ signal }) => getJson<Catalog>('/catalogs', signal),
-})
 
 export const adminCatalogQuery = queryOptions({
   queryKey: ['admin', 'catalogs'],

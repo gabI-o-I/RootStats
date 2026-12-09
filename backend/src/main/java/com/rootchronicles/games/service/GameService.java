@@ -30,7 +30,6 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -60,10 +59,7 @@ public class GameService {
     public PageResponse<Summary> list(int page, int size, boolean includeVoided) {
         var result = games.findHistory(includeVoided, PaginationPolicy.pageRequest(page, size,
                 Sort.by(Sort.Direction.DESC, "playedOn", "id")));
-        var gameIds = result.stream().map(Game::getId).toList();
-        Map<Long, List<GameParticipant>> byGame = gameIds.isEmpty() ? Map.of()
-                : participants.findByGameIdIn(gameIds).stream()
-                    .collect(Collectors.groupingBy(participant -> participant.getGame().getId()));
+        var byGame = participants.findGroupedByGame(result.stream().map(Game::getId).toList());
         return PageResponse.from(result.map(game ->
                 AdminGameMapper.summary(game, byGame.getOrDefault(game.getId(), List.of()))));
     }

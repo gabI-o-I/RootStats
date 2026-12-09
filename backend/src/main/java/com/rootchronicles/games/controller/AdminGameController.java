@@ -52,7 +52,7 @@ public class AdminGameController {
     @PostMapping
     public ResponseEntity<AdminGame> create(@RequestBody GameInput input, @AuthenticationPrincipal UserDetails admin) {
         var result = games.create(input, admin.getUsername());
-        return ResponseEntity.created(URI.create("/api/v1/admin/games/" + result.id())).body(result);
+        return ResponseEntity.created(URI.create("/api/v1/games/" + result.id())).body(result);
     }
 
     @PutMapping("/{id}")

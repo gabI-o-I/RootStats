@@ -5,6 +5,7 @@ import java.util.List;
 public class DomainException extends RuntimeException {
     public enum Code {
         INVALID_INPUT,
+        INVALID_FILTER,
         DUPLICATE_NAME,
         DUPLICATE_CODE,
         PLAYER_NOT_FOUND,

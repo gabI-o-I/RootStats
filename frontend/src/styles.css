@@ -214,16 +214,13 @@ h2 {
 }
 
 .hero-aside .content-state { color: var(--color-light); }
-.hero-counts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-
-.hero-counts div { display: flex; flex-direction: column-reverse; gap: 4px; }
-.hero-counts dt { color: var(--color-light); font-size: 0.875rem; }
-.hero-counts dd { font-size: clamp(1.875rem, 4vw, 2.75rem); font-weight: 750; line-height: 1; }
+.recent-hero { display: grid; gap: 12px; }
+.recent-label { color: var(--color-gold); font-size: 0.8125rem; text-transform: uppercase; font-weight: 700; }
+.recent-hero h2 a { color: var(--color-white); }
+.recent-meta, .recent-hero .result-list span { color: var(--color-light); }
+.recent-meta { font-size: 0.875rem; }
+.result-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.result-list span { display: block; font-size: 0.875rem; color: var(--color-muted); }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
 .metric dt { color: var(--color-muted); font-size: 0.9375rem; }
 .metric dd { margin-top: 4px; font-size: 2rem; line-height: 1.2; font-weight: 750; }
@@ -287,6 +284,8 @@ h2 {
 .form-section + .form-section { border-top: 1px solid var(--color-line); }
 .form-section legend { padding: 0 8px 0 0; font-size: 1.125rem; font-weight: 700; }
 .form-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.history-filters { display: grid; gap: 16px; }
+.history-filter-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .form-add { margin-top: 12px; }
 .form-help { display: grid; gap: 8px; padding-left: 1.25rem; }
 .participant { min-width: 0; padding: 12px; margin: 0; border: 1px solid var(--color-line); border-radius: 8px; }
@@ -335,6 +334,7 @@ th:last-child, td:last-child { padding-right: 0; }
   .admin-layout { grid-template-columns: minmax(0, 1fr); }
   .admin-menu nav { display: flex; flex-wrap: wrap; }
   .game-form-layout { grid-template-columns: minmax(0, 1fr); }
+  .history-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 480px) {
@@ -346,5 +346,5 @@ th:last-child, td:last-child { padding-right: 0; }
   .card, .hero-aside { padding: 16px; }
   .metrics, .page-stack, .card-grid, .admin-layout { gap: 12px; }
   .hero-actions { gap: 8px; }
-  .form-fields { grid-template-columns: minmax(0, 1fr); }
+  .form-fields, .history-filter-fields { grid-template-columns: minmax(0, 1fr); }
 }

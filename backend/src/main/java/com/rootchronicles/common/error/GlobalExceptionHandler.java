@@ -13,7 +13,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DomainException.class)
     public ResponseEntity<ApiProblem> handleDomainException(DomainException failure, HttpServletRequest request) {
         var status = switch (failure.getCode()) {
-            case INVALID_INPUT -> HttpStatus.BAD_REQUEST;
+            case INVALID_INPUT, INVALID_FILTER -> HttpStatus.BAD_REQUEST;
             case DUPLICATE_NAME, DUPLICATE_CODE, GAME_VOIDED, VERSION_CONFLICT -> HttpStatus.CONFLICT;
             case PLAYER_NOT_FOUND, CATALOG_ITEM_NOT_FOUND, GAME_NOT_FOUND -> HttpStatus.NOT_FOUND;
             case INVALID_GAME -> HttpStatus.UNPROCESSABLE_ENTITY;

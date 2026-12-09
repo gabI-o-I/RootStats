@@ -13,6 +13,7 @@ import {
   gameKeys, gameQuery, playerOptionsQuery, scoreLabels, setupLabels, victoryLabels,
   type AdminGame, type PlayerOption, type ScoreStatus, type SetupType, type VictoryMethod,
 } from './api'
+import { publicHistoryKey } from './publicApi'
 
 interface ParticipantDraft {
   playerId: string
@@ -191,7 +192,10 @@ function GameForm({ game, maps, factions, players, reload }: {
         original ? 'PUT' : 'POST', toInput(values, original?.version))
       saved.current = true
       client.setQueryData(gameQuery(result.id).queryKey, result)
-      await client.invalidateQueries({ queryKey: gameKeys, refetchType: 'none' })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: gameKeys, refetchType: 'none' }),
+        client.invalidateQueries({ queryKey: publicHistoryKey }),
+      ])
       if (blocker.state === 'blocked') blocker.reset()
       await navigate(`/admin/games/${result.id}`, { replace: true, state: { warnings: result.warnings } })
     } catch (failure) {
