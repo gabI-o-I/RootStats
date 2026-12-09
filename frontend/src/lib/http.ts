@@ -1,10 +1,18 @@
+export interface ApiProblem {
+  code?: string
+  detail?: string
+  errors?: { field: string; code: string; message: string }[]
+}
+
 export class HttpError extends Error {
   readonly status: number
+  readonly problem: ApiProblem | undefined
 
-  constructor(status: number) {
-    super(`HTTP ${status}`)
+  constructor(status: number, problem?: ApiProblem) {
+    super(problem?.detail ?? `HTTP ${status}`)
     this.name = 'HttpError'
     this.status = status
+    this.problem = problem
   }
 }
 
@@ -19,7 +27,11 @@ export async function request(path: string, options: RequestInit = {}): Promise<
   })
 
   if (!response.ok) {
-    throw new HttpError(response.status)
+    const contentType = response.headers.get('Content-Type')
+    const problem = contentType?.includes('application/problem+json')
+      ? await response.json().catch(() => undefined) as ApiProblem | undefined
+      : undefined
+    throw new HttpError(response.status, problem)
   }
 
   return response

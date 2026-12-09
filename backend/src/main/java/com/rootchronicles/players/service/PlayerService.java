@@ -2,11 +2,11 @@ package com.rootchronicles.players.service;
 
 import com.rootchronicles.common.error.DomainException;
 import com.rootchronicles.common.error.DomainException.Code;
+import com.rootchronicles.common.pagination.PaginationPolicy;
 import com.rootchronicles.players.dto.PlayerCatalog;
 import com.rootchronicles.players.entity.Player;
 import com.rootchronicles.players.repository.PlayerRepository;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -32,16 +32,7 @@ public class PlayerService {
 
     @Transactional(readOnly = true)
     public Page<PlayerCatalog.Item> listPlayers(int page, int size) {
-        if (page < 0) {
-            throw new DomainException(Code.INVALID_INPUT, "page", "Indica una página mayor o igual a cero.");
-        }
-        if (size < 1 || size > 100) {
-            throw new DomainException(Code.INVALID_INPUT, "size", "Indica entre 1 y 100 elementos por página.");
-        }
-        if ((long) page * size > Integer.MAX_VALUE) {
-            throw new DomainException(Code.INVALID_INPUT, "page", "La página solicitada está fuera del rango admitido.");
-        }
-        return players.findAll(PageRequest.of(page, size, Sort.by("displayName", "id")))
+        return players.findAll(PaginationPolicy.pageRequest(page, size, Sort.by("displayName", "id")))
                 .map(PlayerService::toItem);
     }
 

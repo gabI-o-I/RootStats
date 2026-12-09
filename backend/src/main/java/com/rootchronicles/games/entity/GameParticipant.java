@@ -52,4 +52,52 @@ public class GameParticipant {
 
     protected GameParticipant() {
     }
+
+    public GameParticipant(Game game, Player player) {
+        this.game = game;
+        this.player = player;
+        this.id = new GameParticipantId(game.getId(), player.getId());
+    }
+
+    public void update(Faction faction, Short seatOrder, ScoreStatus scoreStatus, Integer finalScore,
+                       VictoryMethod victoryMethod, Long coalitionPartnerPlayerId) {
+        this.faction = faction;
+        this.seatOrder = seatOrder;
+        this.scoreStatus = scoreStatus;
+        this.finalScore = finalScore;
+        this.victoryMethod = victoryMethod;
+        this.coalitionPartnerPlayerId = coalitionPartnerPlayerId;
+    }
+
+    public Game getGame() {
+        return game;
+    }
+
+    public Player getPlayer() {
+        return player;
+    }
+
+    public Faction getFaction() {
+        return faction;
+    }
+
+    public Short getSeatOrder() {
+        return seatOrder;
+    }
+
+    public ScoreStatus getScoreStatus() {
+        return scoreStatus;
+    }
+
+    public Integer getFinalScore() {
+        return finalScore;
+    }
+
+    public VictoryMethod getVictoryMethod() {
+        return victoryMethod;
+    }
+
+    public Long getCoalitionPartnerPlayerId() {
+        return coalitionPartnerPlayerId;
+    }
 }

@@ -55,4 +55,43 @@ public class GameAuditEvent {
 
     protected GameAuditEvent() {
     }
+
+    public GameAuditEvent(Game game, AdminUser actor, EventType eventType, Instant occurredAt,
+                          JsonNode beforeState, JsonNode afterState, String reason) {
+        this.game = game;
+        this.actor = actor;
+        this.eventType = eventType;
+        this.occurredAt = occurredAt;
+        this.beforeState = beforeState;
+        this.afterState = afterState;
+        this.reason = reason;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public AdminUser getActor() {
+        return actor;
+    }
+
+    public EventType getEventType() {
+        return eventType;
+    }
+
+    public Instant getOccurredAt() {
+        return occurredAt;
+    }
+
+    public JsonNode getBeforeState() {
+        return beforeState;
+    }
+
+    public JsonNode getAfterState() {
+        return afterState;
+    }
+
+    public String getReason() {
+        return reason;
+    }
 }

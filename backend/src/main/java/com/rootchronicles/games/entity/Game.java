@@ -21,6 +21,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Entity
 @Table(name = "games")
@@ -83,5 +84,103 @@ public class Game {
     private List<GameParticipant> participants = new ArrayList<>();
 
     protected Game() {
+    }
+
+    public Game(AdminUser actor, Instant now) {
+        status = Status.COMPLETED;
+        createdBy = actor;
+        createdAt = now;
+    }
+
+    public void update(LocalDate date, GameMap gameMap, SetupType setup,
+                       Integer minutes, String adminNotes, AdminUser actor, Instant now) {
+        playedOn = date;
+        map = gameMap;
+        setupType = setup;
+        durationMinutes = minutes;
+        notes = adminNotes;
+        updatedBy = actor;
+        updatedAt = now;
+    }
+
+    public void voidGame(AdminUser actor, String reason, Instant now) {
+        status = Status.VOIDED;
+        voidedBy = actor;
+        voidedAt = now;
+        voidReason = reason;
+        updatedBy = actor;
+        updatedAt = now;
+    }
+
+    public void retainParticipants(Set<Long> playerIds) {
+        participants.removeIf(participant -> !playerIds.contains(participant.getPlayer().getId()));
+    }
+
+    public void addParticipant(GameParticipant participant) {
+        participants.add(participant);
+    }
+
+    public List<GameParticipant> getParticipants() {
+        return List.copyOf(participants);
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public LocalDate getPlayedOn() {
+        return playedOn;
+    }
+
+    public GameMap getMap() {
+        return map;
+    }
+
+    public SetupType getSetupType() {
+        return setupType;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public AdminUser getCreatedBy() {
+        return createdBy;
+    }
+
+    public AdminUser getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Instant getVoidedAt() {
+        return voidedAt;
+    }
+
+    public AdminUser getVoidedBy() {
+        return voidedBy;
+    }
+
+    public String getVoidReason() {
+        return voidReason;
     }
 }

@@ -1,23 +1,34 @@
-import type { ReactNode } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, Outlet, useLocation } from 'react-router'
+import { Card, ContentState } from '../../components/ui'
+import { SiteFrame } from '../../layouts/SiteFrame'
 import type { Session } from '../../lib/auth'
 
-export function RequireAdmin({ session, unavailable, retry, children }: {
+export function RequireAdmin({ session, unavailable, retry }: {
   session: Session | undefined
   unavailable: boolean
   retry: () => void
-  children: ReactNode
 }) {
+  const { pathname, search, hash } = useLocation()
+
   if (unavailable) {
     return (
-      <>
-        <p role="alert">No se pudo comprobar la sesión.</p>
-        <button type="button" onClick={retry}>Reintentar</button>
-      </>
+      <SiteFrame account={null}>
+        <Card>
+          <ContentState kind="error" message="No se pudo comprobar la sesión."
+            action={<button className="button button--secondary" type="button" onClick={retry}>Reintentar</button>} />
+        </Card>
+      </SiteFrame>
     )
   }
-  if (!session) return <p role="status">Comprobando sesión…</p>
-  if (!session.authenticated) return <Navigate to="/login" replace />
-  if (session.role !== 'ADMIN') return <p role="alert">No tienes acceso a la administración.</p>
-  return children
+  if (!session) return <SiteFrame account={null}>
+    <Card><ContentState kind="loading" message="Comprobando sesión…" /></Card>
+  </SiteFrame>
+  if (!session.authenticated) {
+    const params = new URLSearchParams({ returnTo: `${pathname}${search}${hash}` })
+    return <Navigate to={`/login?${params}`} replace />
+  }
+  if (session.role !== 'ADMIN') return <SiteFrame account={null}>
+    <Card><ContentState kind="error" message="No tienes acceso a la administración." /></Card>
+  </SiteFrame>
+  return <Outlet />
 }

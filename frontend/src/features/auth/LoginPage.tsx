@@ -1,14 +1,18 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
+import { Card, PageHeader, TextField } from '../../components/ui'
 import { login } from '../../lib/auth'
 import { HttpError } from '../../lib/http'
+import { adminDestination } from './adminDestination'
 
 export function LoginPage({ isAdmin }: { isAdmin: boolean }) {
   const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const destination = adminDestination(params.get('returnTo'))
   const [pending, setPending] = useState(false)
   const [error, setError] = useState('')
 
-  if (isAdmin) return <Navigate to="/admin" replace />
+  if (isAdmin) return <Navigate to={destination} replace />
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -20,7 +24,7 @@ export function LoginPage({ isAdmin }: { isAdmin: boolean }) {
 
     try {
       await login(username, password)
-      await navigate('/admin', { replace: true })
+      await navigate(destination, { replace: true })
     } catch (failure) {
       if (failure instanceof HttpError && failure.status === 401) {
         setError('Usuario o contraseña incorrectos.')
@@ -35,21 +39,18 @@ export function LoginPage({ isAdmin }: { isAdmin: boolean }) {
   }
 
   return (
-    <>
-      <h2>Iniciar sesión</h2>
+    <Card className="login-card">
+      <PageHeader title="Iniciar sesión" />
       <form className="auth-form" onSubmit={(event) => void submit(event)}>
-        <label>
-          Usuario
-          <input name="username" autoComplete="username" maxLength={80} required />
-        </label>
-        <label>
-          Contraseña
-          <input name="password" type="password" autoComplete="current-password" maxLength={72} required />
-        </label>
-        {error && <p role="alert">{error}</p>}
-        <button type="submit" disabled={pending}>{pending ? 'Iniciando sesión…' : 'Iniciar sesión'}</button>
+        <TextField label="Usuario" name="username" autoComplete="username" maxLength={80} required />
+        <TextField label="Contraseña" name="password" type="password" autoComplete="current-password"
+          maxLength={72} required />
+        {error && <p className="inline-error" role="alert">{error}</p>}
+        <button className="button button--primary" type="submit" disabled={pending}>
+          {pending ? 'Iniciando sesión…' : 'Iniciar sesión'}
+        </button>
       </form>
-      <p><Link to="/">Volver al inicio</Link></p>
-    </>
+      <Link to="/">Volver al inicio</Link>
+    </Card>
   )
 }

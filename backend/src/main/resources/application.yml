@@ -8,6 +8,9 @@ server:
         same-site: lax
         path: /
 
+app:
+  time-zone: ${APP_TIME_ZONE:America/Lima}
+
 spring:
   application:
     name: root-chronicles
