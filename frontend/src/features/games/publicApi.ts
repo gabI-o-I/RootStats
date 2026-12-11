@@ -3,7 +3,7 @@ import { getJson } from '../../lib/http'
 import type { Page } from '../../lib/pagination'
 import type { GameDetail, GameSummary } from './api'
 
-interface Overview {
+export interface Overview {
   games: number
   uniquePlayers: number
   usedFactions: number

@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
-import { Card, ContentState, Metrics, PageHeader } from '../../components/ui'
+import { Card, ContentState, Metrics } from '../../components/ui'
 import { gameDate, type GameSummary } from '../games/api'
 import { homeQuery } from '../games/publicApi'
 import { GamesTable, Winners } from './PublicGamePages'
-import { QueryError } from '../../components/QueryError'
 
 const numbers = new Intl.NumberFormat('es-PE', { maximumFractionDigits: 2 })
 
@@ -64,37 +63,6 @@ export function HomePage() {
         { label: 'Facciones jugadas', value: overview && numbers.format(overview.usedFactions) },
         { label: 'Tiempo registrado', value: overview && overview.timedGames > 0 ? formatMinutes(overview.totalMinutes) : undefined },
       ]} />
-      {!!home.data?.latestGames.length && <RecentGames games={home.data.latestGames} />}
-    </div>
-  )
-}
-
-export function StatisticsPage() {
-  const home = useQuery(homeQuery)
-  const overview = home.data?.overview
-  function metric(value: number | null | undefined, unit = '') {
-    return value === null || value === undefined ? undefined : numbers.format(value) + unit
-  }
-
-  return (
-    <div className="page-stack">
-      <PageHeader title="Estadísticas" description="Consulta el historial y el rendimiento de las facciones." />
-      {home.isError && <Card><QueryError error={home.error} message="No se pudo cargar el resumen."
-        retry={() => void home.refetch()} /></Card>}
-      <Metrics items={[
-        { label: 'Total de partidas', value: metric(overview?.games) },
-        { label: 'Duración media', value: metric(overview?.averageDuration, ' min') },
-        { label: 'Puntuación ganadora', value: metric(overview?.averageWinningScore, ' PV') },
-        { label: 'Jugadores por partida', value: metric(overview?.averagePlayers) },
-      ]} />
-      <div className="card-grid">
-        <Card><h2>Victorias por facción</h2>
-          <ContentState kind="empty" message="El desglose de victorias por facción está pendiente." />
-        </Card>
-        <Card><h2>Actividad mensual</h2>
-          <ContentState kind="empty" message="La serie mensual de partidas está pendiente." />
-        </Card>
-      </div>
       {!!home.data?.latestGames.length && <RecentGames games={home.data.latestGames} />}
     </div>
   )

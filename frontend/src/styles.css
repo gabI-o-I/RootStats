@@ -385,3 +385,30 @@ th:last-child, td:last-child { padding-right: 0; }
   .player-grid, .players-search { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .player-heading .player-avatar { width: 56px; height: 56px; font-size: 1.5rem; }
 }
+
+.statistics-filter-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.statistics-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.faction-chart, .monthly-chart { list-style: none; padding: 0; margin: 16px 0; }
+.faction-chart { display: grid; gap: 12px; }
+.faction-chart li > div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: 0.875rem; }
+.chart-track { height: 10px; overflow: hidden; border-radius: 999px; background: var(--color-light); }
+.chart-track span { display: block; height: 100%; border-radius: inherit; }
+.monthly-scroll { overflow-x: auto; }
+.monthly-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(56px, 1fr); gap: 8px; }
+.monthly-chart li { display: grid; grid-template-rows: 170px auto; gap: 6px; text-align: center; }
+.monthly-column { display: flex; justify-content: center; align-items: end; margin-top: 1.25rem; }
+.monthly-bar { position: relative; width: min(74%, 64px); border-radius: 6px 6px 0 0; background: var(--color-green); }
+.monthly-peak { background: #9c4328; }
+.monthly-bar strong { position: absolute; bottom: calc(100% + 4px); left: 50%; transform: translateX(-50%); font-size: 0.75rem; }
+.month-label { font-size: 0.75rem; color: var(--color-muted); }
+.chart-table { margin-top: 16px; }
+.chart-table summary { cursor: pointer; color: var(--color-green); font-weight: 650; }
+
+@media (max-width: 900px) {
+  .statistics-charts { grid-template-columns: minmax(0, 1fr); }
+  .statistics-filter-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 480px) {
+  .statistics-filter-fields { grid-template-columns: minmax(0, 1fr); }
+}

@@ -52,6 +52,8 @@ En **Historial**, los filtros de fecha, mapa, jugador y facción se conservan en
 
 En **Jugadores** se puede buscar por alias, ordenar y abrir un perfil individual. Los perfiles se filtran por fecha y mapa y muestran solo las facciones que el jugador usó en las partidas elegibles. El promedio de puntuación indica cuántas partidas tenían puntos contabilizados.
 
+En **Estadísticas**, los filtros de fecha, mapa y facción se conservan en la URL y se aplican a las métricas, los gráficos y las últimas partidas. Con una facción seleccionada, el resumen y la actividad mensual incluyen las partidas completas en las que participó. Su tasa de victoria se calcula por participación. Los gráficos disponen de tablas y la serie mensual abarca hasta 120 meses.
+
 Para detener la base de datos y conservar su volumen, ejecuta `docker compose down` desde la raíz.
 
 ## Primera cuenta administrativa

@@ -9,7 +9,7 @@ export type VictoryMethod = 'POINTS' | 'DOMINANCE' | 'COALITION'
 
 interface MapRef { id: number; name: string }
 interface PlayerRef { id: number; displayName: string }
-interface FactionRef { id: number; name: string; colorHex: string }
+export interface FactionRef { id: number; name: string; colorHex: string }
 
 export interface PlayerOption extends PlayerRef {
   active: boolean
