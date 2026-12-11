@@ -35,6 +35,19 @@ jobs:
           java-version: '21'
           cache: maven
           cache-dependency-path: backend/pom.xml
+      - name: Preparar Maven Wrapper
+        run: |
+          for attempt in 1 2 3; do
+            if MVNW_VERBOSE=true ./mvnw --version; then
+              exit 0
+            fi
+            if (( attempt < 3 )); then
+              echo "Maven Wrapper falló en el intento $attempt de 3. Reintentando." >&2
+              sleep "$((attempt * 5))"
+            fi
+          done
+          echo "No se pudo iniciar Maven Wrapper tras tres intentos." >&2
+          exit 1
       - name: Arrancar PostgreSQL 17
         working-directory: .
         run: docker compose --env-file .env.example up -d --wait postgres
