@@ -100,7 +100,87 @@ jobs:
           docker compose --env-file .env.example exec -T postgres sh -c \
             'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' \
             < backend/src/test/sql/verify_schema.sql
+      - name: Guardar el JAR verificado para la imagen
+        uses: actions/upload-artifact@v4
+        with:
+          name: rootstats-backend
+          path: backend/target/root-chronicles-*.jar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
       - name: Detener PostgreSQL
         if: always()
         working-directory: .
         run: docker compose --env-file .env.example down
+
+  release:
+    needs: [frontend, backend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ROOTSTATS_PROJECT: rootstats-release-test
+      ROOTSTATS_SITE: localhost
+      ROOTSTATS_BIND: 127.0.0.1
+      ROOTSTATS_HTTP_PORT: '18081'
+      ROOTSTATS_HTTPS_PORT: '18443'
+      ROOTSTATS_REVISION: ${{ github.sha }}
+      ROOTSTATS_ADMIN_USERNAME: release_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: rootstats-backend
+          path: backend/target
+      - name: Preparar secretos de la prueba
+        run: |
+          umask 077
+          secret_dir=$(mktemp -d "$RUNNER_TEMP/rootstats-release.XXXXXX")
+          openssl rand -hex 32 | tr -d '\n' > "$secret_dir/db-password"
+          chmod 0444 "$secret_dir/db-password"
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          {
+            printf 'ROOTSTATS_DATABASE_PASSWORD_FILE=%s\n' "$secret_dir/db-password"
+            printf 'ROOTSTATS_ADMIN_PASSWORD=%s\n' "$password"
+            printf 'ROOTSTATS_ENV_FILE=%s\n' "$secret_dir/release.env"
+          } >> "$GITHUB_ENV"
+          touch "$secret_dir/release.env"
+      - name: Construir y arrancar las imágenes de publicación
+        run: |
+          docker compose -p "$ROOTSTATS_PROJECT" --env-file "$ROOTSTATS_ENV_FILE" -f compose.release.yml up -d --build --wait --wait-timeout 180
+          docker compose -p "$ROOTSTATS_PROJECT" --env-file "$ROOTSTATS_ENV_FILE" -f compose.release.yml run --rm -T \
+            -e ROOTSTATS_ADMIN_USERNAME -e ROOTSTATS_ADMIN_PASSWORD backend --spring.profiles.active=bootstrap-admin
+      - name: Instalar el navegador de pruebas
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Comprobar registro y consultas por HTTPS
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Ensayar recuperación y persistencia
+        run: |
+          compose=(docker compose -p "$ROOTSTATS_PROJECT" --env-file "$ROOTSTATS_ENV_FILE" -f compose.release.yml)
+          dump=$(ops/database.sh backup "$RUNNER_TEMP")
+          restored=$(ops/database.sh verify "$dump")
+          printf '%s\n' "$restored"
+          awk -F, '$1 > 0 && $2 == 1 && $3 == 2 && $4 == 1 && $5 == 2 { found = 1 } END { exit !found }' <<< "$restored"
+          "${compose[@]}" restart postgres
+          "${compose[@]}" up -d --wait --wait-timeout 90
+          "${compose[@]}" exec -T web cat /data/caddy/pki/authorities/local/root.crt > "$RUNNER_TEMP/rootstats-ca.crt"
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' http://localhost:18081/)" = 308
+          curl --fail --silent --show-error --cacert "$RUNNER_TEMP/rootstats-ca.crt" \
+            https://localhost:18443/api/v1/health | jq -e '.status == "UP"'
+          curl --fail --silent --show-error --cacert "$RUNNER_TEMP/rootstats-ca.crt" \
+            https://localhost:18443/api/v1/players | jq -e '.totalItems == 2'
+      - name: Recoger diagnóstico de la prueba
+        if: failure()
+        run: docker compose -p "$ROOTSTATS_PROJECT" --env-file "$ROOTSTATS_ENV_FILE" -f compose.release.yml logs --no-color
+      - name: Detener la instalación de prueba
+        if: always() && env.ROOTSTATS_ENV_FILE != ''
+        run: docker compose -p "$ROOTSTATS_PROJECT" --env-file "$ROOTSTATS_ENV_FILE" -f compose.release.yml down --volumes

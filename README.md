@@ -107,3 +107,7 @@ set +a
 ```
 
 Las pruebas de administración y del esquema revierten las filas que crean o editan.
+
+## Despliegue y operación
+
+Consulta la [guía de operación](ops/README.md) para publicar mediante Compose con HTTPS, crear el administrador de producción y ensayar respaldos y restauraciones. El workflow de CI incluye la construcción de las imágenes y el recorrido de Playwright sobre una instalación aislada.
